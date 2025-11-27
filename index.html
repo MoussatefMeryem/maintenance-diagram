@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagramme de Séquence - Système de Maintenance</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            width: 100%;
+            padding: 40px;
+        }
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        .subtitle {
+            text-align: center;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+        }
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .btn-primary {
+            background: #4A90E2;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #357ABD;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.2);
+        }
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        .diagram-container {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 30px;
+            min-height: 500px;
+            position: relative;
+            overflow: hidden;
+        }
+        .phase {
+            display: none;
+            animation: fadeIn 0.5s ease-in;
+        }
+        .phase.active {
+            display: block;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .actors {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 40px;
+        }
+        .actor {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            min-width: 120px;
+        }
+        .actor-icon {
+            font-size: 40px;
+            margin-bottom: 10px;
+        }
+        .actor-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        .sequence-flow {
+            margin: 30px 0;
+        }
+        .step {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 5px solid #4A90E2;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            animation: slideIn 0.5s ease;
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        .step-number {
+            display: inline-block;
+            background: #4A90E2;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 30px;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+        .step-description {
+            display: inline-block;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+        .phase-title {
+            font-size: 1.8em;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            text-align: center;
+            font-weight: 700;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 6px;
+            background: #ecf0f1;
+            border-radius: 3px;
+            margin-bottom: 30px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4A90E2, #667eea);
+            transition: width 0.3s ease;
+            border-radius: 3px;
+        }
+        .phase-indicator {
+            text-align: center;
+            color: #7f8c8d;
+            font-size: 0.9em;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🔧 Système de Maintenance</h1>
+        <p class="subtitle">Diagramme de Séquence Interactif</p>
+        
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressBar"></div>
+        </div>
+        
+        <div class="phase-indicator" id="phaseIndicator">Phase 1 sur 6</div>
+        
+        <div class="controls">
+            <button class="btn btn-secondary" onclick="previousPhase()">⬅️ Précédent</button>
+            <button class="btn btn-primary" onclick="nextPhase()">Suivant ➡️</button>
+            <button class="btn btn-secondary" onclick="resetPhases()">🔄 Recommencer</button>
+        </div>
+
+        <div class="diagram-container">
+            <!-- Phase 1: Création -->
+            <div class="phase active" id="phase1">
+                <h2 class="phase-title">1️⃣ Création d'Intervention</h2>
+                <div class="actors">
+                    <div class="actor">
+                        <div class="actor-icon">👨‍💼</div>
+                        <div class="actor-name">Manager</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">⚙️</div>
+                        <div class="actor-name">API</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">💾</div>
+                        <div class="actor-name">Base de Données</div>
+                    </div>
+                </div>
+                <div class="sequence-flow">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span class="step-description">Manager se connecte avec ses identifiants</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-description">API vérifie les identifiants dans la base</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-description">Token JWT retourné au Manager</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span class="step-description">Manager crée une nouvelle intervention (machine, description, urgence)</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">5</span>
+                        <span class="step-description">✅ Intervention enregistrée avec statut "non_assignée"</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 2: Assignation -->
+            <div class="phase" id="phase2">
+                <h2 class="phase-title">2️⃣ Assignation au Technicien</h2>
+                <div class="actors">
+                    <div class="actor">
+                        <div class="actor-icon">👨‍💼</div>
+                        <div class="actor-name">Manager</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">⚙️</div>
+                        <div class="actor-name">API</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">👨‍🔧</div>
+                        <div class="actor-name">Technicien</div>
+                    </div>
+                </div>
+                <div class="sequence-flow">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span class="step-description">Manager assigne l'intervention à un technicien spécifique</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-description">Mise à jour du statut → "assignée"</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-description">📧 Notification envoyée au technicien</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span class="step-description">✅ Le technicien reçoit l'alerte sur son appareil</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 3: Consultation -->
+            <div class="phase" id="phase3">
+                <h2 class="phase-title">3️⃣ Consultation par le Technicien</h2>
+                <div class="actors">
+                    <div class="actor">
+                        <div class="actor-icon">👨‍🔧</div>
+                        <div class="actor-name">Technicien</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">⚙️</div>
+                        <div class="actor-name">API</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">💾</div>
+                        <div class="actor-name">Base de Données</div>
+                    </div>
+                </div>
+                <div class="sequence-flow">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span class="step-description">Technicien se connecte à l'application</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-description">Consultation de la liste des interventions assignées</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-description">Sélection de l'intervention #123</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span class="step-description">📄 Affichage des détails : machine, description, urgence</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 4: Mise à jour -->
+            <div class="phase" id="phase4">
+                <h2 class="phase-title">4️⃣ Mise à Jour du Statut</h2>
+                <div class="actors">
+                    <div class="actor">
+                        <div class="actor-icon">👨‍🔧</div>
+                        <div class="actor-name">Technicien</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">⚙️</div>
+                        <div class="actor-name">API</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">👨‍💼</div>
+                        <div class="actor-name">Manager</div>
+                    </div>
+                </div>
+                <div class="sequence-flow">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span class="step-description">Technicien démarre le travail</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-description">Changement de statut → "En cours"</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-description">📊 Manager notifié en temps réel</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span class="step-description">✅ Confirmation envoyée au technicien</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 5: Rapport -->
+            <div class="phase" id="phase5">
+                <h2 class="phase-title">5️⃣ Rédaction du Rapport</h2>
+                <div class="actors">
+                    <div class="actor">
+                        <div class="actor-icon">👨‍🔧</div>
+                        <div class="actor-name">Technicien</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">⚙️</div>
+                        <div class="actor-name">API</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">👨‍💼</div>
+                        <div class="actor-name">Manager</div>
+                    </div>
+                </div>
+                <div class="sequence-flow">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span class="step-description">Technicien soumet le rapport d'intervention</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-description">Enregistrement du rapport avec pièces utilisées</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-description">Génération automatique d'un audit log</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span class="step-description">Changement de statut → "Terminée"</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">5</span>
+                        <span class="step-description">✅ Manager notifié : Intervention clôturée</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Phase 6: Consultation -->
+            <div class="phase" id="phase6">
+                <h2 class="phase-title">6️⃣ Consultation & Statistiques</h2>
+                <div class="actors">
+                    <div class="actor">
+                        <div class="actor-icon">👨‍💼</div>
+                        <div class="actor-name">Manager</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">⚙️</div>
+                        <div class="actor-name">API</div>
+                    </div>
+                    <div class="actor">
+                        <div class="actor-icon">💾</div>
+                        <div class="actor-name">Base de Données</div>
+                    </div>
+                </div>
+                <div class="sequence-flow">
+                    <div class="step">
+                        <span class="step-number">1</span>
+                        <span class="step-description">Manager consulte les rapports d'intervention</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">2</span>
+                        <span class="step-description">Récupération des données filtrées (machine ou période)</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">3</span>
+                        <span class="step-description">📊 Génération des statistiques et KPIs</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">4</span>
+                        <span class="step-description">📈 Affichage du dashboard avec graphiques</span>
+                    </div>
+                    <div class="step">
+                        <span class="step-number">5</span>
+                        <span class="step-description">🔍 Historique complet conservé pour audit</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPhase = 1;
+        const totalPhases = 6;
+
+        function updateProgress() {
+            const progress = (currentPhase / totalPhases) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('phaseIndicator').textContent = `Phase ${currentPhase} sur ${totalPhases}`;
+        }
+
+        function showPhase(phaseNumber) {
+            document.querySelectorAll('.phase').forEach(phase => {
+                phase.classList.remove('active');
+            });
+            document.getElementById('phase' + phaseNumber).classList.add('active');
+            updateProgress();
+        }
+
+        function nextPhase() {
+            if (currentPhase < totalPhases) {
+                currentPhase++;
+                showPhase(currentPhase);
+            }
+        }
+
+        function previousPhase() {
+            if (currentPhase > 1) {
+                currentPhase--;
+                showPhase(currentPhase);
+            }
+        }
+
+        function resetPhases() {
+            currentPhase = 1;
+            showPhase(currentPhase);
+        }
+
+        updateProgress();
+    </script>
+</body>
+</html>
